@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Client Thu Âm</title>
+</head>
+<body>
+  <h3>Client Thu Âm &amp; Gửi Broker</h3>
+
+  <p>
+    Broker IP: <input id="broker" value="127.0.0.1" />
+    Topic: <input id="topic" value="lab/data" />
+  </p>
+
+  <p>
+    <button id="btnStart" onclick="startRec()">Thu âm</button>
+    <button id="btnStop" onclick="stopRec()" disabled>Dừng</button>
+    <button id="btnSend" onclick="send()" disabled>Gửi</button>
+  </p>
+
+  <audio id="player" controls hidden></audio>
+  <p id="status">Sẵn sàng.</p>
+
+  <script>
+    async function startRec() {
+      btnStart.disabled = true;
+      btnSend.disabled = true;
+      status.textContent = "Đang thu âm... Bấm Dừng khi nói xong.";
+
+      const res = await fetch("/start", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        btnStart.disabled = false;
+        status.textContent = "Lỗi: " + data.error;
+        return;
+      }
+      btnStop.disabled = false;
+    }
+
+    async function stopRec() {
+      btnStop.disabled = true;
+      status.textContent = "Đang chốt file thu...";
+
+      const res = await fetch("/stop", { method: "POST" });
+      const data = await res.json();
+      btnStart.disabled = false;
+
+      if (!res.ok) {
+        status.textContent = "Lỗi: " + data.error;
+        return;
+      }
+      player.src = "/audio.wav?t=" + Date.now();
+      player.hidden = false;
+      btnSend.disabled = false;
+      status.textContent = `Thu xong (${data.size} bytes). Nghe lại hoặc bấm Gửi.`;
+    }
+
+    async function send() {
+      const broker = document.getElementById("broker").value.trim() || "127.0.0.1";
+      const topic = document.getElementById("topic").value.trim() || "lab/data";
+      status.textContent = "Đang gửi...";
+      btnSend.disabled = true;
+
+      const res = await fetch("/send", {
+        method: "POST",
+        body: JSON.stringify({ broker, topic }),
+      });
+      const data = await res.json();
+      btnSend.disabled = false;
+
+      status.textContent = res.ok
+        ? `Đã gửi ${data.size} bytes tới ${broker} (${topic}).`
+        : "Lỗi: " + data.error;
+    }
+  </script>
+</body>
+</html>
