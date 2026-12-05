@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MQTT Audio Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <div class="brand">
+                <div class="brand-icon">♫</div>
+                <div>
+                    <h1>Audio Monitor</h1>
+                    <p>MQTT Audio Processing Dashboard</p>
+                </div>
+            </div>
+            <span id="connection" class="status offline">Offline</span>
+        </header>
+
+        <section class="card connection-card">
+            <div class="section-heading">
+                <div>
+                    <h2>Broker Connection</h2>
+                    <p class="section-subtitle">Trạng thái kết nối MQTT</p>
+                </div>
+                <span class="live-indicator"></span>
+            </div>
+
+            <p id="brokerInfo">Broker: Not connected</p>
+            <p id="connectionInfo">Waiting for connection...</p>
+
+            <button id="testButton" class="test-button" type="button">
+                <span>▶</span> Test dữ liệu mẫu
+            </button>
+            <p class="helper-text">
+                Kiểm tra hiển thị văn bản và phát âm thanh mà không cần Broker.
+            </p>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>Recognized Text</h2>
+                    <p class="section-subtitle">Nội dung nhận dạng từ hệ thống</p>
+                </div>
+                <span class="section-icon">TXT</span>
+            </div>
+
+            <div id="recognizedText" class="text-content">
+                Waiting for text data...
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>Audio Player</h2>
+                    <p class="section-subtitle">Kết quả âm thanh WAV</p>
+                </div>
+                <span class="section-icon">WAV</span>
+            </div>
+
+            <div id="audioInfo" class="audio-info">No audio received</div>
+            <audio id="audioPlayer" controls></audio>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>Received History</h2>
+                    <p class="section-subtitle">Lịch sử kết quả nhận được</p>
+                </div>
+            </div>
+
+            <div id="history" class="scroll-area">
+                <p class="empty-state">No messages yet.</p>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>System Logs</h2>
+                    <p class="section-subtitle">Nhật ký hoạt động hệ thống</p>
+                </div>
+            </div>
+
+            <div id="logs" class="scroll-area">
+                <p class="empty-state">System ready.</p>
+            </div>
+        </section>
+
+        <footer>
+            MQTT Audio Processing Dashboard
+        </footer>
+    </main>
+
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

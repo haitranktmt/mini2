@@ -1,0 +1,234 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    padding: 32px 16px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: #1d4ed8;
+    color: white;
+    font-size: 27px;
+}
+
+header h1 {
+    color: #1d4ed8;
+    font-size: 26px;
+    margin-bottom: 5px;
+}
+
+header p,
+.section-subtitle {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.status {
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.online {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.offline {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.card {
+    background: white;
+    padding: 23px;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.card h2 {
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.section-icon {
+    display: grid;
+    place-items: center;
+    min-width: 42px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.live-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #94a3b8;
+}
+
+#brokerInfo,
+#connectionInfo {
+    color: #64748b;
+    margin-top: 8px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.test-button {
+    margin-top: 18px;
+    padding: 11px 17px;
+    border: none;
+    border-radius: 8px;
+    background: #1d4ed8;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.test-button:hover {
+    background: #1e40af;
+    transform: translateY(-1px);
+}
+
+.test-button:active {
+    transform: translateY(0);
+}
+
+.test-button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+.helper-text {
+    margin-top: 9px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.text-content {
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    min-height: 85px;
+    line-height: 1.7;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.audio-info {
+    color: #64748b;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+audio {
+    display: block;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.scroll-area {
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.history-item,
+.log-item {
+    padding: 11px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.log-item {
+    color: #475569;
+}
+
+.empty-state {
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 8px 0;
+}
+
+footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+    padding: 10px 0 0;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 18px 10px;
+    }
+
+    header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .test-button {
+        width: 100%;
+    }
+}
