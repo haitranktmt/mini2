@@ -7,7 +7,14 @@ BROKER_DIR = Path(__file__).resolve().parent
 if str(BROKER_DIR) not in sys.path:
     sys.path.insert(0, str(BROKER_DIR))
 
-from client import BROKER_IP, DURATION, TOPIC, encode_json, record_audio, send_mqtt  # noqa: E402
+from client import (  # noqa: E402
+    BROKER_IP,
+    TOPIC,
+    encode_json,
+    send_mqtt,
+    start_recording,
+    stop_recording,
+)
 
 HTML_FILE = BROKER_DIR / "client.html"
 last_wav = None
@@ -45,10 +52,15 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", 0))
         body = json.loads(self.rfile.read(length) or b"{}")
 
-        if self.path == "/record":
+        if self.path == "/start":
             try:
-                duration = float(body.get("duration", DURATION))
-                last_wav = record_audio(duration=duration)
+                start_recording()
+                self.reply_json(200, {"status": "recording"})
+            except Exception as e:
+                self.reply_json(500, {"error": str(e)})
+        elif self.path == "/stop":
+            try:
+                last_wav = stop_recording()
                 self.reply_json(200, {"size": len(last_wav)})
             except Exception as e:
                 self.reply_json(500, {"error": str(e)})

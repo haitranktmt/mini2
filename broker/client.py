@@ -3,6 +3,7 @@ import io
 import json
 import wave
 
+import numpy as np
 import paho.mqtt.client as mqtt
 import sounddevice as sd
 
@@ -10,23 +11,53 @@ BROKER_IP = "127.0.0.1"
 BROKER_PORT = 1883
 TOPIC = "lab/data"
 SAMPLE_RATE = 16000
-DURATION = 5
+
+_stream = None
+_chunks = []
 
 
-def record_audio(duration: float = DURATION, sample_rate: int = SAMPLE_RATE) -> bytes:
-    """Thu am mono 16-bit PCM va tra ve du lieu WAV."""
-    print(f"Dang thu am {duration}s...")
-    audio = sd.rec(int(duration * sample_rate), samplerate=sample_rate, channels=1, dtype="int16")
-    sd.wait()
-    print("Thu am xong.")
-
+def frames_to_wav(frames: np.ndarray, sample_rate: int = SAMPLE_RATE) -> bytes:
+    """Chuyen mang PCM int16 thanh du lieu WAV."""
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
         wf.setframerate(sample_rate)
-        wf.writeframes(audio.tobytes())
+        wf.writeframes(frames.tobytes())
     return buf.getvalue()
+
+
+def start_recording(sample_rate: int = SAMPLE_RATE) -> None:
+    """Bat dau thu am cho den khi goi stop_recording()."""
+    global _stream, _chunks
+    if _stream is not None:
+        return
+    _chunks = []
+
+    def callback(indata, frames, time_info, status):
+        _chunks.append(indata.copy())
+
+    _stream = sd.InputStream(
+        samplerate=sample_rate,
+        channels=1,
+        dtype="int16",
+        callback=callback,
+    )
+    _stream.start()
+    print("Dang thu am...")
+
+
+def stop_recording(sample_rate: int = SAMPLE_RATE) -> bytes:
+    """Dung thu am va tra ve du lieu WAV."""
+    global _stream
+    if _stream is not None:
+        _stream.stop()
+        _stream.close()
+        _stream = None
+
+    frames = np.concatenate(_chunks, axis=0) if _chunks else np.zeros((0, 1), dtype="int16")
+    print("Thu am xong.")
+    return frames_to_wav(frames, sample_rate=sample_rate)
 
 
 def encode_json(wav_bytes: bytes) -> str:
@@ -58,6 +89,8 @@ def send_mqtt(payload: str, broker_ip: str = BROKER_IP, port: int = BROKER_PORT,
 
 
 if __name__ == "__main__":
-    wav = record_audio()
+    start_recording()
+    input("Dang thu am... Nhan Enter de dung: ")
+    wav = stop_recording()
     msg = encode_json(wav)
     send_mqtt(msg)

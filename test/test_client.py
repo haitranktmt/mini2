@@ -32,16 +32,26 @@ def dummy_wav() -> bytes:
 
 
 class TestClient(unittest.TestCase):
-    def test_record_audio_valid_wav(self) -> None:
-        samples = np.arange(1600, dtype=np.int16).reshape(-1, 1)
-        with patch.object(client.sd, "rec", return_value=samples), patch.object(client.sd, "wait"):
-            wav_bytes = client.record_audio(duration=0.1, sample_rate=16000)
+    def test_start_and_stop_recording_valid_wav(self) -> None:
+        mock_stream = MagicMock()
+        samples = np.arange(800, dtype=np.int16).reshape(-1, 1)
+
+        with patch.object(client.sd, "InputStream", return_value=mock_stream) as mock_cls:
+            client.start_recording(sample_rate=16000)
+            callback = mock_cls.call_args.kwargs["callback"]
+            callback(samples[:400], 400, None, None)
+            callback(samples[400:], 400, None, None)
+            wav_bytes = client.stop_recording(sample_rate=16000)
+
+        mock_stream.start.assert_called_once()
+        mock_stream.stop.assert_called_once()
+        mock_stream.close.assert_called_once()
 
         with wave.open(io.BytesIO(wav_bytes), "rb") as wf:
             self.assertEqual(wf.getnchannels(), 1)
             self.assertEqual(wf.getsampwidth(), 2)
             self.assertEqual(wf.getframerate(), 16000)
-            self.assertEqual(wf.readframes(1600), samples.tobytes())
+            self.assertEqual(wf.readframes(800), samples.tobytes())
 
     def test_encode_json_roundtrip(self) -> None:
         wav_bytes = dummy_wav()
@@ -85,17 +95,25 @@ class TestWebClient(unittest.TestCase):
     def test_get_index_and_empty_audio(self) -> None:
         code, html = self.req("GET", "/")
         self.assertEqual(code, 200)
-        self.assertIn("Thu âm", html.decode("utf-8"))
+        text = html.decode("utf-8")
+        self.assertIn("Thu âm", text)
+        self.assertIn("Dừng", text)
 
         code_audio, _ = self.req("GET", "/audio.wav")
         self.assertEqual(code_audio, 404)
 
-    def test_record_play_send_flow(self) -> None:
+    def test_start_stop_play_send_flow(self) -> None:
         wav_bytes = dummy_wav()
-        with patch.object(web_client, "record_audio", return_value=wav_bytes):
-            code, raw = self.req("POST", "/record", {"duration": 5})
-        self.assertEqual(code, 200)
-        self.assertEqual(json.loads(raw)["size"], len(wav_bytes))
+        with patch.object(web_client, "start_recording") as mock_start, \
+             patch.object(web_client, "stop_recording", return_value=wav_bytes) as mock_stop:
+            code_start, _ = self.req("POST", "/start")
+            code_stop, raw_stop = self.req("POST", "/stop")
+
+        self.assertEqual(code_start, 200)
+        self.assertEqual(code_stop, 200)
+        mock_start.assert_called_once()
+        mock_stop.assert_called_once()
+        self.assertEqual(json.loads(raw_stop)["size"], len(wav_bytes))
 
         code_wav, got_wav = self.req("GET", "/audio.wav")
         self.assertEqual(code_wav, 200)

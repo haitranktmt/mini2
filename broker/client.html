@@ -10,11 +10,11 @@
   <p>
     Broker IP: <input id="broker" value="127.0.0.1" />
     Topic: <input id="topic" value="lab/data" />
-    Giây: <input id="duration" type="number" value="5" min="1" max="30" style="width:50px" />
   </p>
 
   <p>
-    <button id="btnRec" onclick="record()">Thu âm</button>
+    <button id="btnStart" onclick="startRec()">Thu âm</button>
+    <button id="btnStop" onclick="stopRec()" disabled>Dừng</button>
     <button id="btnSend" onclick="send()" disabled>Gửi</button>
   </p>
 
@@ -22,18 +22,28 @@
   <p id="status">Sẵn sàng.</p>
 
   <script>
-    async function record() {
-      const duration = Number(document.getElementById("duration").value) || 5;
-      status.textContent = `Đang thu âm ${duration}s...`;
-      btnRec.disabled = true;
+    async function startRec() {
+      btnStart.disabled = true;
       btnSend.disabled = true;
+      status.textContent = "Đang thu âm... Bấm Dừng khi nói xong.";
 
-      const res = await fetch("/record", {
-        method: "POST",
-        body: JSON.stringify({ duration }),
-      });
+      const res = await fetch("/start", { method: "POST" });
       const data = await res.json();
-      btnRec.disabled = false;
+      if (!res.ok) {
+        btnStart.disabled = false;
+        status.textContent = "Lỗi: " + data.error;
+        return;
+      }
+      btnStop.disabled = false;
+    }
+
+    async function stopRec() {
+      btnStop.disabled = true;
+      status.textContent = "Đang chốt file thu...";
+
+      const res = await fetch("/stop", { method: "POST" });
+      const data = await res.json();
+      btnStart.disabled = false;
 
       if (!res.ok) {
         status.textContent = "Lỗi: " + data.error;
